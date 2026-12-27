@@ -28,6 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.Row
 
 
 @Composable 
@@ -36,7 +37,7 @@ fun NowPlayingScreen(){
     var isPlaying by remember {mutableStateOf(true)}
     var progress by remember {mutableStateOf(0f)}
     var isDrag by remember {mutableStateOf(false)}
-    var songCurrentIndex by remember {mutableStateOf()}
+    var songCurrentIndex by remember {mutableStateOf(0)}
 
     LaunchedEffect(isPlaying,isDrag){
 
@@ -118,16 +119,15 @@ fun PlayButton(isPlaying:Boolean,onClick: ()->Unit){
         onClick=onClick
     ){
 
-        if(isPlaying){
+        if (isPlaying) {
             Icon(
-                imageVector= Icons.Default.Pause,
-                contentDescription= "Play"
+                imageVector = Icons.Default.Pause,
+                contentDescription = "Pause"
             )
-        }
-        else{
+        } else {
             Icon(
-                imageVector= Icons.Default.PlayArrow,
-                contentDescription= "Pause"
+                imageVector = Icons.Default.PlayArrow,
+                contentDescription = "Play"
             )
         }
     }
@@ -155,8 +155,8 @@ fun ProgressBar(value:Float,
 @Composable
 fun PlayBackButton(isPlaying:Boolean,onClick: ()->Unit){
 
-    row(
-        horizontalArrangement=Arrangement.spaceby(20.dp)
+    Row(
+        horizontalArrangement=Arrangement.spacedBy(20.dp),
         verticalAlignment=Alignment.CenterVertically
     ){
 

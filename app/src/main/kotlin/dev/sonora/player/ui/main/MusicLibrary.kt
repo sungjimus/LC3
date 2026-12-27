@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.Composable
 import android.provider.MediaStore
 import android.content.ContentUris
+import android.widget.Toast
 
 @Composable
 fun MusicLibraryScreen(){
@@ -36,6 +37,12 @@ fun MusicLibraryScreen(){
             ScanMusic()
         }else{
 
+            Toast.makeText(
+
+                context,
+                "Permission Denied",
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
