@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SongDao{
@@ -12,5 +13,5 @@ interface SongDao{
     suspend fun songInsert(songs: SongEntity)
 
     @Query ("SELECT * FROM Songs")
-    suspend fun retrieve(): List<SongEntity>
+    fun retrieve(): Flow<List<SongEntity>>
 }

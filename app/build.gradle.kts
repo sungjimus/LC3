@@ -51,6 +51,8 @@ dependencies {
 
   implementation(libs.androidx.room.runtime)
   ksp(libs.androidx.room.compiler)
+
+  implementation("androidx.compose.material:material-icons-extended")
   
   // Core Android dependencies
   implementation(libs.androidx.core.ktx)
