@@ -53,6 +53,11 @@ dependencies {
   ksp(libs.androidx.room.compiler)
 
   implementation("androidx.compose.material:material-icons-extended")
+
+  implementation("androidx.media3:media3-exoplayer:1.11.2")
+  implementation("androidx.media3:media3-session:1.11.2")
+
+  implementation("androidx.navigation:navigation-compose:2.9.7")
   
   // Core Android dependencies
   implementation(libs.androidx.core.ktx)
@@ -88,5 +93,4 @@ dependencies {
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
-  implementation("androidx.compose.material:material-icons-extended")
 }
