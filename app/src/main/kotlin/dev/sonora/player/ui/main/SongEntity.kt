@@ -10,5 +10,6 @@ data class SongEntity(
     val title: String,
     val artist: String,
     val uri: String,
-    @ColumnInfo(defaultValue = "0") val albumId: Long = 0L
+    @ColumnInfo(defaultValue = "0") val albumId: Long = 0L,
+    @ColumnInfo(defaultValue = "0") val duration: Long = 0L
 )

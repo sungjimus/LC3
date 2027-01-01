@@ -181,7 +181,7 @@ fun MusicLibraryScreen(
     }
 
     Scaffold(
-        containerColor = Color(0xFF101010),
+        containerColor = Color(0xFF08110F),
         bottomBar = {
             Column {
                 if (currentItem != null) {
@@ -190,7 +190,7 @@ fun MusicLibraryScreen(
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFF303030))
+                            .background(Color(0xFF17251D))
                             .clickable {
                                 onSongSelected()
                             }
@@ -213,7 +213,7 @@ fun MusicLibraryScreen(
                             } else {
                                 Image(
                                     painter = painterResource(
-                                        id = dev.sonora.player.R.drawable.album_art
+                                        id = dev.sonora.player.R.drawable.albumart_1
                                     ),
                                     contentDescription = "Album Artwork",
                                     modifier = Modifier
@@ -230,7 +230,7 @@ fun MusicLibraryScreen(
                                 Text(
                                     text = currentItem?.mediaMetadata?.title?.toString()
                                         ?: "Unknown Title",
-                                    color = Color.White,
+                                    color = Color(0xFFE8F0E9),
                                     fontSize = 13.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -239,7 +239,7 @@ fun MusicLibraryScreen(
                                 Text(
                                     text = currentItem?.mediaMetadata?.artist?.toString()
                                         ?: "Unknown Artist",
-                                    color = Color.Gray,
+                                    color = Color(0xFFA5B5AA),
                                     fontSize = 11.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -262,7 +262,7 @@ fun MusicLibraryScreen(
                                         Icons.Default.PlayArrow
                                     },
                                     contentDescription = "Play/Pause",
-                                    tint = Color.White
+                                    tint = Color(0xFFE8F0E9)
                                 )
                             }
                         }
@@ -279,14 +279,14 @@ fun MusicLibraryScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(2.dp),
-                            color = Color.White,
-                            trackColor = Color(0xFF555555)
+                            color = Color(0xFFA6D98B),
+                            trackColor = Color(0xFF34483C)
                         )
                     }
                 }
 
                 HorizontalDivider(
-                    color = Color(0xFF353535),
+                    color = Color(0xFF34483C),
                     thickness = 0.5.dp
                 )
 
@@ -297,9 +297,9 @@ fun MusicLibraryScreen(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    Color(0xFF303030),
-                                    Color(0xFF222222),
-                                    Color(0xFF191919)
+                                    Color(0xFF17251D),
+                                    Color(0xFF101B17),
+                                    Color(0xFF08110F)
                                 )
                             ),
                             shape = RoundedCornerShape(
@@ -316,13 +316,13 @@ fun MusicLibraryScreen(
                         Icon(
                             imageVector = Icons.Default.LibraryMusic,
                             contentDescription = "Library",
-                            tint = Color.White,
+                            tint = Color(0xFFA6D98B),
                             modifier = Modifier.size(22.dp)
                         )
 
                         Text(
                             text = "Library",
-                            color = Color.White,
+                            color = Color(0xFFE8F0E9),
                             fontSize = 10.sp
                         )
                     }
@@ -347,13 +347,13 @@ fun MusicLibraryScreen(
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Scan",
-                            tint = Color.Gray,
+                            tint = Color(0xFFA5B5AA),
                             modifier = Modifier.size(22.dp)
                         )
 
                         Text(
                             text = "Scan",
-                            color = Color.Gray,
+                            color = Color(0xFFA5B5AA),
                             fontSize = 10.sp
                         )
                     }
@@ -420,7 +420,7 @@ fun LibraryScreen(
                         onSongClick(index)
                     },
                 shape = RoundedCornerShape(16.dp),
-                color = Color(0xFF202020)
+                color = Color(0xFF17251D)
             ) {
                 Row(
                     modifier = Modifier
@@ -433,7 +433,7 @@ fun LibraryScreen(
                     ) {
                         Text(
                             text = song.title,
-                            color = Color.White,
+                            color = Color(0xFFE8F0E9),
                             fontSize = 14.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -443,12 +443,18 @@ fun LibraryScreen(
 
                         Text(
                             text = song.artist,
-                            color = Color.Gray,
+                            color = Color(0xFFA5B5AA),
                             fontSize = 12.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+
+                    Text(
+                        text = formatTime(song.duration),
+                        color = Color(0xFFA5B5AA),
+                        fontSize = 12.sp
+                    )
                 }
             }
         }
@@ -462,7 +468,8 @@ fun ScanMusic(context: Context): List<SongEntity> {
         MediaStore.Audio.Media._ID,
         MediaStore.Audio.Media.TITLE,
         MediaStore.Audio.Media.ARTIST,
-        MediaStore.Audio.Media.ALBUM_ID
+        MediaStore.Audio.Media.ALBUM_ID,
+        MediaStore.Audio.Media.DURATION
     )
 
     val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
@@ -480,12 +487,14 @@ fun ScanMusic(context: Context): List<SongEntity> {
         val titleColumn = it.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
         val artistColumn = it.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
         val albumIdColumn = it.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+        val durationColumn = it.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
 
         while (it.moveToNext()) {
             val id = it.getLong(idColumn)
             val title = it.getString(titleColumn) ?: "Unknown Title"
             val artist = it.getString(artistColumn) ?: "Unknown Artist"
             val albumId = it.getLong(albumIdColumn)
+            val duration = it.getLong(durationColumn)
 
             val uri = ContentUris.withAppendedId(
                 MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
@@ -498,7 +507,8 @@ fun ScanMusic(context: Context): List<SongEntity> {
                     title = title,
                     artist = artist,
                     uri = uri.toString(),
-                    albumId = albumId
+                    albumId = albumId,
+                    duration = duration
                 )
             )
         }

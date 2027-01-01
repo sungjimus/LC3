@@ -4,12 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,9 +22,16 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
+import dev.sonora.player.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+
+private val BackgroundColor = Color(0xFF08110F)
+private val TextColor = Color(0xFFE8F0E9)
+private val SecondaryTextColor = Color(0xFFA5B5AA)
+private val AccentColor = Color(0xFFA6D98B)
+private val TrackColor = Color(0xFF34483C)
 
 @Composable
 fun NowPlayingScreen(controller: MediaController) {
@@ -47,6 +49,14 @@ fun NowPlayingScreen(controller: MediaController) {
 
     var hasNext by remember(controller) {
         mutableStateOf(controller.hasNextMediaItem())
+    }
+
+    var repeatMode by remember(controller) {
+        mutableIntStateOf(controller.repeatMode)
+    }
+
+    var shuffleEnabled by remember(controller) {
+        mutableStateOf(controller.shuffleModeEnabled)
     }
 
     var progress by remember(controller) {
@@ -95,6 +105,14 @@ fun NowPlayingScreen(controller: MediaController) {
                 duration = controller.duration.takeIf {
                     it != C.TIME_UNSET
                 } ?: 0L
+            }
+
+            override fun onRepeatModeChanged(mode: Int) {
+                repeatMode = mode
+            }
+
+            override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
+                shuffleEnabled = shuffleModeEnabled
             }
         }
 
@@ -147,6 +165,7 @@ fun NowPlayingScreen(controller: MediaController) {
         modifier = Modifier.fillMaxSize()
     ) {
         val landscape = maxWidth > maxHeight
+
         val artworkSize = if (landscape) {
             (maxHeight * 0.65f).coerceAtMost(220.dp)
         } else {
@@ -155,7 +174,7 @@ fun NowPlayingScreen(controller: MediaController) {
 
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = Color(0xFF242424)
+            color = BackgroundColor
         ) {
             if (landscape) {
                 Row(
@@ -176,17 +195,13 @@ fun NowPlayingScreen(controller: MediaController) {
                             .fillMaxHeight(),
                         verticalArrangement = Arrangement.Center
                     ) {
-                        TrackInfo(
-                            title = title,
-                            artist = artist
-                        )
+                        TrackInfo(title, artist)
 
                         Spacer(modifier = Modifier.height(16.dp))
 
                         ProgressControls(
                             progress = progress,
                             duration = duration,
-                            isSeeking = isSeeking,
                             onProgressChange = {
                                 progress = it
                                 isSeeking = true
@@ -197,13 +212,16 @@ fun NowPlayingScreen(controller: MediaController) {
                             }
                         )
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(18.dp))
 
                         PlayerControls(
                             isPlaying = isPlaying,
                             hasPrevious = hasPrevious,
                             hasNext = hasNext,
-                            controller = controller
+                            repeatMode = repeatMode,
+                            shuffleEnabled = shuffleEnabled,
+                            controller = controller,
+                            landscape = true
                         )
                     }
                 }
@@ -224,17 +242,13 @@ fun NowPlayingScreen(controller: MediaController) {
 
                     Spacer(modifier = Modifier.height(26.dp))
 
-                    TrackInfo(
-                        title = title,
-                        artist = artist
-                    )
+                    TrackInfo(title, artist)
 
                     Spacer(modifier = Modifier.height(22.dp))
 
                     ProgressControls(
                         progress = progress,
                         duration = duration,
-                        isSeeking = isSeeking,
                         onProgressChange = {
                             progress = it
                             isSeeking = true
@@ -245,13 +259,16 @@ fun NowPlayingScreen(controller: MediaController) {
                         }
                     )
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(18.dp))
 
                     PlayerControls(
                         isPlaying = isPlaying,
                         hasPrevious = hasPrevious,
                         hasNext = hasNext,
-                        controller = controller
+                        repeatMode = repeatMode,
+                        shuffleEnabled = shuffleEnabled,
+                        controller = controller,
+                        landscape = false
                     )
                 }
             }
@@ -270,17 +287,15 @@ private fun AlbumArtwork(
             contentDescription = "Album Artwork",
             modifier = Modifier
                 .size(size)
-                .clip(CircleShape)
+                .clip(RoundedCornerShape(12.dp))
         )
     } else {
         Image(
-            painter = painterResource(
-                id = dev.sonora.player.R.drawable.album_art
-            ),
+            painter = painterResource(R.drawable.albumart_1),
             contentDescription = "Album Artwork",
             modifier = Modifier
                 .size(size)
-                .clip(CircleShape)
+                .clip(RoundedCornerShape(12.dp))
         )
     }
 }
@@ -297,7 +312,7 @@ private fun TrackInfo(
         Text(
             text = title,
             fontSize = 19.sp,
-            color = Color.White,
+            color = TextColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -307,7 +322,7 @@ private fun TrackInfo(
         Text(
             text = artist,
             fontSize = 13.sp,
-            color = Color.LightGray,
+            color = SecondaryTextColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -318,7 +333,6 @@ private fun TrackInfo(
 private fun ProgressControls(
     progress: Long,
     duration: Long,
-    isSeeking: Boolean,
     onProgressChange: (Long) -> Unit,
     onSeekFinished: () -> Unit
 ) {
@@ -331,9 +345,9 @@ private fun ProgressControls(
             onValueChangeFinished = onSeekFinished,
             valueRange = 0f..duration.toFloat(),
             colors = SliderDefaults.colors(
-                thumbColor = Color.White,
-                activeTrackColor = Color.White,
-                inactiveTrackColor = Color.Gray
+                thumbColor = AccentColor,
+                activeTrackColor = AccentColor,
+                inactiveTrackColor = TrackColor
             )
         )
 
@@ -343,13 +357,13 @@ private fun ProgressControls(
         ) {
             Text(
                 text = formatTime(progress),
-                color = Color.LightGray,
+                color = SecondaryTextColor,
                 fontSize = 11.sp
             )
 
             Text(
                 text = formatTime(duration),
-                color = Color.LightGray,
+                color = SecondaryTextColor,
                 fontSize = 11.sp
             )
         }
@@ -361,64 +375,121 @@ private fun PlayerControls(
     isPlaying: Boolean,
     hasPrevious: Boolean,
     hasNext: Boolean,
-    controller: MediaController
+    repeatMode: Int,
+    shuffleEnabled: Boolean,
+    controller: MediaController,
+    landscape: Boolean
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
+    Surface(
+        modifier = if (landscape) {
+            Modifier.fillMaxWidth()
+        } else {
+            Modifier.wrapContentWidth()
+        },
+        shape = RoundedCornerShape(28.dp),
+        color = Color(0xFF9BB89F)
     ) {
-        IconButton(
-            enabled = hasPrevious,
-            onClick = {
-                controller.seekToPreviousMediaItem()
-            }
+        Row(
+            modifier = if (landscape) {
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
+            } else {
+                Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
+            },
+            horizontalArrangement = if (landscape) {
+                Arrangement.SpaceEvenly
+            } else {
+                Arrangement.spacedBy(2.dp)
+            },
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Default.SkipPrevious,
-                contentDescription = "Previous",
-                tint = if (hasPrevious) Color.White else Color.Gray,
-                modifier = Modifier.size(30.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.width(24.dp))
-
-        IconButton(
-            onClick = {
-                if (controller.isPlaying) {
-                    controller.pause()
-                } else {
-                    controller.play()
+            IconButton(
+                modifier = Modifier.size(48.dp),
+                onClick = {
+                    controller.shuffleModeEnabled = !controller.shuffleModeEnabled
                 }
+            ) {
+                Image(
+                    painter = painterResource(
+                        if (shuffleEnabled) R.drawable.shuffle_on
+                        else R.drawable.shuffle_icon
+                    ),
+                    contentDescription = "Shuffle",
+                    modifier = Modifier.size(32.dp)
+                )
             }
-        ) {
-            Icon(
-                imageVector = if (isPlaying) {
-                    Icons.Default.Pause
-                } else {
-                    Icons.Default.PlayArrow
-                },
-                contentDescription = "Play/Pause",
-                tint = Color.White,
-                modifier = Modifier.size(42.dp)
-            )
-        }
 
-        Spacer(modifier = Modifier.width(24.dp))
-
-        IconButton(
-            enabled = hasNext,
-            onClick = {
-                controller.seekToNextMediaItem()
+            IconButton(
+                modifier = Modifier.size(60.dp),
+                enabled = hasPrevious,
+                onClick = {
+                    controller.seekToPreviousMediaItem()
+                }
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.previous_song),
+                    contentDescription = "Previous",
+                    modifier = Modifier.size(48.dp)
+                )
             }
-        ) {
-            Icon(
-                imageVector = Icons.Default.SkipNext,
-                contentDescription = "Next",
-                tint = if (hasNext) Color.White else Color.Gray,
-                modifier = Modifier.size(30.dp)
-            )
+
+            IconButton(
+                modifier = Modifier.size(100.dp),
+                onClick = {
+                    if (controller.isPlaying) {
+                        controller.pause()
+                    } else {
+                        controller.play()
+                    }
+                }
+            ) {
+                Image(
+                    painter = painterResource(
+                        if (isPlaying) R.drawable.pause_icon
+                        else R.drawable.play_icon
+                    ),
+                    contentDescription = "Play/Pause",
+                    modifier = Modifier.size(88.dp)
+                )
+            }
+
+            IconButton(
+                modifier = Modifier.size(60.dp),
+                enabled = hasNext,
+                onClick = {
+                    controller.seekToNextMediaItem()
+                }
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.next_song),
+                    contentDescription = "Next",
+                    modifier = Modifier.size(48.dp)
+                )
+            }
+
+            IconButton(
+                modifier = Modifier.size(48.dp),
+                onClick = {
+                    controller.repeatMode = when (controller.repeatMode) {
+                        Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+                        Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+                        else -> Player.REPEAT_MODE_OFF
+                    }
+                }
+            ) {
+                val repeatIcon = when (repeatMode) {
+                    Player.REPEAT_MODE_ALL -> R.drawable.repeat_o
+                    Player.REPEAT_MODE_ONE -> R.drawable.repeat_same_song
+                    else -> R.drawable.repeat_icon
+                }
+
+                Image(
+                    painter = painterResource(repeatIcon),
+                    contentDescription = "Repeat",
+                    modifier = Modifier.size(32.dp)
+                )
+            }
         }
     }
 }
